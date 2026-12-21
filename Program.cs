@@ -39,7 +39,7 @@ namespace MultiRoblox
         public bool Tentar()
         {
             if (Ativa) return true;
-            if (Roblox.Aberto()) return false; // precisa ser antes do Roblox
+            if (!Roblox.FecharBandeja()) return false; // a trava precisa vir antes do Roblox
             try
             {
                 foreach (var nome in Nomes)
@@ -100,6 +100,19 @@ namespace MultiRoblox
         public static bool Aberto() => Com(ps => ps.Length > 0);
 
         public static int Janelas() => Com(ps => ps.Count(p => p.MainWindowHandle != IntPtr.Zero));
+
+        // Ao fechar a janela, o Roblox se reabre escondido na bandeja e segura a trava.
+        // Encerra esse resto; devolve false se houver jogo aberto ou cliente ainda iniciando.
+        public static bool FecharBandeja() => Com(ps =>
+        {
+            try
+            {
+                if (ps.Any(p => p.MainWindowHandle != IntPtr.Zero || DateTime.Now - p.StartTime < TimeSpan.FromSeconds(15))) return false;
+                foreach (var p in ps) p.Kill();
+                return ps.All(p => p.WaitForExit(2000));
+            }
+            catch (Exception e) when (e is InvalidOperationException || e is System.ComponentModel.Win32Exception) { return false; } // tenta no proximo ciclo
+        });
 
         public static void FecharTudo() => Com(ps =>
         {
@@ -209,7 +222,7 @@ namespace MultiRoblox
             _status.ForeColor = ok ? Color.LightGreen : Color.Orange;
             _status.Text = ok
                 ? "● Multi-instância ativa\nJanelas abertas: " + Roblox.Janelas() + "\nProteção de teleporte: " + (cookies ? "sim" : "não")
-                : "● Inativa: feche o Roblox\n(inclusive na bandeja)";
+                : "● Inativa: feche os jogos\ne aguarde alguns segundos";
         }
 
         void Carregar()
