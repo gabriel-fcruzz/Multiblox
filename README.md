@@ -6,7 +6,7 @@ App pessoal para Windows 10/11 (64 bits) que abre várias instâncias do Roblox 
 
 ## Como usar
 
-1. Feche o Roblox, inclusive na bandeja, e abra o `MultiRoblox.exe`.
+1. Feche os jogos abertos e abra o `MultiRoblox.exe`. Se o Roblox ficar escondido na bandeja, o app o encerra.
 2. Espere aparecer "Multi-instância ativa".
 3. Clique em **Adicionar conta**, faça login no site do Roblox e clique em **Jogar**.
 4. Repita com outra conta. Deixe o app aberto enquanto joga.
