@@ -1,3 +1,4 @@
+import CryptoKit
 import SwiftUI
 import WebKit
 
@@ -39,6 +40,7 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     private var navegadores: [UUID: WKWebView] = [:]
     private let fila = DispatchQueue(label: "abrir-roblox") // uma abertura por vez
     private var relogio: Timer?
+    private let rota = Rota() // o site e o jogo precisam sair pelo mesmo endereco
 
     var conta: Conta? { contas.first { $0.id == selecionada } }
 
@@ -115,6 +117,7 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         if let web = navegadores[id] { return web }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = WKWebsiteDataStore(forIdentifier: id) // cookies e login separados por conta
+        if let rota { config.websiteDataStore.proxyConfigurations = [rota.proxy] }
         let safari = Bundle(path: "/Applications/Safari.app")?.infoDictionary?["CFBundleShortVersionString"] as? String
         config.applicationNameForUserAgent = "Version/\(safari ?? "18.0") Safari/605.1.15"
         let web = WKWebView(frame: .zero, configuration: config)
@@ -175,6 +178,22 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
         }
         return .cancel
     }
+
+    // O WebKit cifra com esta chave as chaves que o site guarda. Sem resposta aqui, ele usa as Chaves do macOS,
+    // que pedem a senha a cada versao do app, porque a assinatura muda. Sao metodos nao documentados do WebKit:
+    // se um dia sumirem, volta o comportamento padrao.
+    @objc(_webCryptoMasterKeyForWebView:) func chaveDoSite(_ web: WKWebView) -> NSData? { Self.chaveMestra as NSData? }
+    @objc(_webCryptoMasterKeyForWebView:completionHandler:) func chaveDoSite(_ web: WKWebView, _ pronto: @escaping (NSData?) -> Void) {
+        pronto(Self.chaveMestra as NSData?)
+    }
+
+    private static let chaveMestra: Data? = {
+        let arquivo = raiz.deletingLastPathComponent().appendingPathComponent("chave-do-site")
+        if let salva = try? Data(contentsOf: arquivo), salva.count == 16 { return salva }
+        let nova = SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) }
+        let criou = FileManager.default.createFile(atPath: arquivo.path, contents: nova, attributes: [.posixPermissions: 0o600])
+        return criou ? nova : nil
+    }()
 
     // Links que abririam outra janela abrem no mesmo navegador.
     func webView(_ web: WKWebView, createWebViewWith config: WKWebViewConfiguration, for acao: WKNavigationAction,

@@ -5,7 +5,7 @@ Para continuar o trabalho numa sessão local no Mac. Escrito em 31/12/2026.
 ## Situação
 
 - **Windows** (`Program.cs`): pronto e testado pelo dono do projeto com o Roblox real. A última versão está na `main`, com a correção do Roblox escondido na bandeja (PR #2, commit `0da2f8d`). Não mexer.
-- **Mac** (pasta `mac/`, branch `mac`): primeira versão escrita. **Nunca rodou com o Roblox real.**
+- **Mac** (pasta `mac/`, branch `mac`): funciona com o Roblox real, com quatro contas juntas. Falta testar parte dos botões (veja "Próximos passos").
 
 Verificado num Mac do GitHub Actions, com um Roblox falso:
 
@@ -16,8 +16,9 @@ Verificado num Mac do GitHub Actions, com um Roblox falso:
 Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 
 - compila só com as Command Line Tools, sem o Xcode, e o teste com o Roblox falso passa;
-- o Roblox real ainda contém o nome `/RobloxPlayerUniq`, e uma cópia dele com outro identificador passa no `codesign --verify` (não foi aberta);
-- **Adicionar conta** funciona e a página de login do Roblox carrega.
+- login no site, **Jogar** e quatro contas abertas juntas, da madrugada (4h59) até umas 12h10, com trocas de servidor nas quatro;
+- com quatro contas, o Mac de 8 GB fica no limite da memória e o jogo trava bastante;
+- no hotspot do iPhone, **Jogar** dava erro 403 (três vezes em três, com uma conta). Corrigido com `mac/Rota.swift`: na primeira tentativa depois disso, a mesma conta entrou no jogo na mesma rede. **Falta repetir com outras contas.**
 
 ## Arquivos
 
@@ -25,6 +26,7 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 |---|---|
 | `mac/Roblox.swift` | Copia, assina e abre o Roblox de cada conta; organiza as janelas |
 | `mac/App.swift` | Interface (SwiftUI) e um navegador (WebKit) por conta |
+| `mac/Rota.swift` | Faz o site sair para a internet pelo mesmo caminho do jogo |
 | `mac/build.sh` | Gera `dist/Multiblox.app` |
 | `mac/teste/testar.sh` | Teste automático com o Roblox falso |
 | `.github/workflows/mac.yml` | Compila, testa e publica o `Multiblox-mac` a cada push |
@@ -35,7 +37,10 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 - **A cópia é reaproveitada** até o Roblox original mudar. Assim a assinatura não muda e as permissões dadas no macOS continuam valendo.
 - **Uma abertura por vez.** Depois de abrir, o app espera o Roblox criar o semáforo `/RobloxPlayerUniq` e o remove (até 15 s), antes de abrir a próxima conta.
 - **Sem `@State` na interface.** No SDK 27 ele virou macro e só compila com o Xcode completo. O estado da tela fica no `Modelo`, com `@Published`.
-- **Nada é alterado nas Chaves do usuário.** Se o macOS pedir a senha, dá para negar.
+- **O site e o jogo saem pelo mesmo endereço.** O site gera um tíquete de login e o jogo o entrega a `auth.roblox.com`. No hotspot, o WebKit saía por IPv4 e o jogo por IPv6 (NAT64), com endereços públicos diferentes, e o Roblox recusava o tíquete com 403. `Rota.swift` é um proxy local, só para `roblox.com`, que segue a ordem do `getaddrinfo`, a mesma que o jogo seguiu nos testes. Ele não decifra nada e não altera o jogo.
+- **A chave do site fica com o app**, em `~/Library/Application Support/Multiblox/chave-do-site`. O WebKit a guardaria nas Chaves, e o macOS pediria a senha a cada compilação, repetindo o aviso se o usuário negasse. Usa um método não documentado do WebKit; se ele sumir, volta o aviso.
+- **Nada é alterado nas Chaves do usuário.** Cada cópia do Roblox pede o item `https://www.roblox.com/:SharedROBLOSECURITYForStudio`, um login que o Roblox compartilha com o Studio. Pode negar: não é a causa do 403, e contas entraram no jogo com o acesso negado. Permitir deixaria todas as cópias gravarem no mesmo item. O aviso pode voltar a cada abertura.
+- **As cópias dividem `~/Library/Roblox`**, inclusive o `appStorage.json`, que guarda o usuário da última conta. Por isso alguns pedidos, como o da lista de amigos, saem com o ID de outra conta e falham (400). O login não é afetado.
 - Técnica conferida no código de [multi-roblox-macos](https://github.com/Insadem/multi-roblox-macos) e [rororo-mac](https://github.com/estevanhernandez-stack-ed/rororo-mac).
 
 ## Próximos passos no Mac
@@ -44,17 +49,19 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 2. `xcode-select --install`, se faltar, e `./mac/build.sh`.
 3. `open dist/Multiblox.app`. O login de cada conta é feito pelo usuário, no site.
 4. Testar, nesta ordem:
-   - [ ] login no site dentro do app
-   - [ ] **Jogar** abre o Roblox e entra no jogo com a conta certa
-   - [ ] segunda conta abre sem fechar a primeira
-   - [ ] teleporte dentro do jogo com as duas abertas
-   - [ ] 20 minutos ou mais com as duas abertas, sem uma derrubar a outra
+   - [x] login no site dentro do app
+   - [x] **Jogar** abre o Roblox e entra no jogo com a conta certa
+   - [x] segunda conta abre sem fechar a primeira
+   - [x] teleporte dentro do jogo com as contas abertas
+   - [x] 20 minutos ou mais com as contas abertas, sem uma derrubar a outra
+   - [ ] **Jogar** com duas ou mais contas no hotspot, depois da correção do 403
    - [ ] **Janelas lado a lado** (pede permissão de Acessibilidade)
    - [ ] **Atualizar Roblox** e **Remover conta**
-5. Atualizar o aviso de teste do `README.md` com o resultado.
+5. Manter o aviso de teste do `README.md` atualizado.
 
 ## Se der errado
 
 - **O Roblox não abre:** rode `codesign --verify --deep --verbose=2` na cópia, em `~/Library/Application Support/Multiblox/contas/<id>/roblox/`.
 - **A segunda conta fecha a primeira ou não abre:** o Roblox pode ter mudado o nome do semáforo.
+- **Erro 403 ao clicar em Jogar:** no registro em `~/Library/Logs/Roblox`, veja o `ip:` da linha `authentication-ticket/redeem` e compare com o caminho do navegador (`nettop`). Se forem diferentes, o problema é a rota. VPN ou proxy no Mac pode causar o mesmo. Os registros contêm tíquetes de login: não os publique.
 - **Abre, mas não entra no jogo:** pode ser versão antiga (use **Atualizar Roblox**) ou o Roblox recusando a cópia com assinatura refeita. No segundo caso, não tente burlar o anti-cheat: pare e avise o usuário.
