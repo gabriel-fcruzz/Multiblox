@@ -164,9 +164,10 @@ struct Lancador {
 }
 
 enum Janelas {
-    // Devolve false se faltar a permissao de Acessibilidade (o macOS mostra o pedido).
+    // Devolve false se faltar a permissao (o macOS mostra o pedido). No macOS 27.3 ou mais novo ela pode valer
+    // so para alguns apps, entao pedimos acesso apenas a estes. Os anteriores ignoram a segunda opcao.
     static func ladoALado(_ apps: [NSRunningApplication], em tela: NSScreen) -> Bool {
-        let opcoes = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        let opcoes = ["AXTrustedCheckOptionPrompt": true, "AXTrustedCheckOptionTargetBundleIdentifier": apps.compactMap(\.bundleIdentifier)] as [String: Any] as CFDictionary
         guard AXIsProcessTrustedWithOptions(opcoes) else { return false }
 
         let janelas: [AXUIElement] = apps.compactMap { app in

@@ -143,8 +143,10 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func ladoALado() {
         guard let tela = NSApp.keyWindow?.screen ?? NSScreen.main else { return }
-        if !Janelas.ladoALado(Lancador.todosAbertos(), em: tela) {
-            aviso = "Para organizar as janelas, permita o Multiblox em Ajustes do Sistema > Privacidade e Segurança > Acessibilidade e clique de novo."
+        let jogos = contas.flatMap { Lancador.abertos($0.id) } // o Roblox original fica de fora: nao precisa de permissao
+        if jogos.isEmpty { aviso = "Abra pelo menos uma conta primeiro."; return }
+        if !Janelas.ladoALado(jogos, em: tela) {
+            aviso = "Falta permitir que o Multiblox mova as janelas do Roblox.\n\nEm Ajustes do Sistema > Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps, clique em +, escolha o Multiblox e depois Escolher Apps, com os \"Roblox - (conta)\". Não precisa liberar o Mac inteiro. Depois clique aqui de novo.\n\nEm versões anteriores à 27.3, a tela se chama Acessibilidade."
         }
     }
 
