@@ -5,7 +5,7 @@ Para continuar o trabalho numa sessão local no Mac. Escrito em 31/12/2026.
 ## Situação
 
 - **Windows** (`Program.cs`): pronto e testado pelo dono do projeto com o Roblox real. A última versão está na `main`, com a correção do Roblox escondido na bandeja (PR #2, commit `0da2f8d`). Não mexer.
-- **Mac** (pasta `mac/`, branch `mac`): funciona com o Roblox real, com quatro contas juntas. Falta testar parte dos botões (veja "Próximos passos").
+- **Mac** (pasta `mac/`): funciona com o Roblox real, com quatro contas juntas, e todos os botões foram usados, menos **Abrir este jogo em todas**. Entrou na `main` pelo PR #4.
 
 Verificado num Mac do GitHub Actions, com um Roblox falso:
 
@@ -29,7 +29,7 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 | `mac/Rota.swift` | Faz o site sair para a internet pelo mesmo caminho do jogo |
 | `mac/build.sh` | Gera `dist/Multiblox.app` |
 | `mac/teste/testar.sh` | Teste automático com o Roblox falso |
-| `.github/workflows/mac.yml` | Compila, testa e publica o `Multiblox-mac` a cada push |
+| `.github/workflows/mac.yml` | Compila, testa e publica o `Multiblox-mac` a cada push na branch `mac` ou PR que mude o Mac (falta fazer rodar também na `main`) |
 
 ## Decisões
 
@@ -65,6 +65,7 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] **Atualizar Roblox** avisa quando já está na versão mais recente. Antes, o botão só abria o Roblox original, e isso não atualizava: o Roblox só procura versão nova ao iniciar, e o ajudante da barra de menus o deixa sempre aberto em segundo plano. Agora o app compara a versão instalada com a que o Roblox publica e, se houver uma nova, abre o atualizador oficial (`RobloxPlayerInstaller.app`, dentro do Roblox)
    - [x] **Fechar todos os Roblox** (o original volta sozinho para o segundo plano, sem janela)
    - [x] o atualizador oficial roda e termina bem: reinstalou a 0.751.0.7511608 em 29 s, e as contas abriram depois
+   - [ ] **Abrir este jogo em todas**
    - [ ] acompanhar o **Atualizar Roblox** quando sair uma versão nova: em 31/12/2026 não havia nenhuma
 5. Manter o aviso de teste do `README.md` atualizado.
 

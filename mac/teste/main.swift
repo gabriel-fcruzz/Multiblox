@@ -52,6 +52,10 @@ do {
     conferir(anotado(a) == link("T3").absoluteString, "conta 1 reabriu em outro jogo")
     conferir(chaveiro(a).contains(a.uuidString), "conta 1 reabriu com o mesmo chaveiro")
     conferir(Lancador.abertos(b).first?.processIdentifier == pidB, "conta 2 continuou aberta")
+    try "senha errada".write(to: base.appendingPathComponent(a.uuidString + "/casa/senha"), atomically: true, encoding: .utf8)
+    try abrir(a, "T5")
+    let refeita = try String(contentsOf: base.appendingPathComponent(a.uuidString + "/casa/senha"), encoding: .utf8)
+    conferir(anotado(a) == link("T5").absoluteString && refeita != "senha errada" && chaveiro(a).contains(a.uuidString), "chaveiro que nao abre e refeito")
     // Roblox atualizado: a copia muda de assinatura, entao o chaveiro precisa ser novo.
     let senha = base.appendingPathComponent(a.uuidString + "/casa/senha")
     let antes = try String(contentsOf: senha, encoding: .utf8)

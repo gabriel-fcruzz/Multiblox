@@ -45,6 +45,7 @@ Como funciona, e o que muda em relação ao Windows:
 - **Várias instâncias:** antes de cada abertura, o app remove o semáforo `/RobloxPlayerUniq`, usado para detectar outro cliente.
 - **Senha das Chaves:** o Multiblox dá a cada conta um chaveiro próprio, então o macOS não deve pedir senha ao abrir o jogo. Se aparecer um aviso de que "Roblox - (conta)" quer usar `SharedROBLOSECURITYForStudio`, clique em **Negar**, sem digitar a senha: o login do jogo vem do site.
 - **Erro 403 ao jogar:** acontece quando o site e o jogo saem para a internet por endereços diferentes, como no hotspot do iPhone. O app faz os dois usarem o mesmo caminho. Se o erro aparecer, tente de novo e desligue a VPN, se houver.
+- **Janelas lado a lado:** precisa da sua permissão para mover as janelas do Roblox. No macOS 27.3 ou mais novo, vá em Ajustes do Sistema > Privacidade e Segurança > **Ignorar Proteção do Sistema e dos Apps**, clique em **+**, escolha o Multiblox e depois **Escolher Apps**, com cada "Roblox - (conta)". Não precisa liberar o Mac inteiro. As cópias ficam em `~/Library/Application Support/Multiblox/contas`. Nas versões anteriores, a tela se chama **Acessibilidade**.
 - **Memória:** cada conta é um Roblox completo. Num Mac de 8 GB, quatro contas travam bastante.
 - **Atualizações:** se o jogo pedir atualização, clique em **Atualizar Roblox**. Se houver versão nova, o atualizador do próprio Roblox abre; espere terminar e feche. As cópias são refeitas na próxima abertura.
 

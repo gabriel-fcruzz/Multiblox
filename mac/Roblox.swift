@@ -106,10 +106,9 @@ struct Lancador {
         let ambiente = ["HOME": casa.path]
         func security(_ args: String...) throws { try Self.executar("/usr/bin/security", args, ambiente: ambiente) }
 
-        if let senha = try? String(contentsOf: arquivoSenha, encoding: .utf8), fm.fileExists(atPath: chaveiro) {
-            try security("unlock-keychain", "-p", senha, chaveiro)
-            return casa
-        }
+        if let senha = try? String(contentsOf: arquivoSenha, encoding: .utf8), fm.fileExists(atPath: chaveiro),
+           (try? security("unlock-keychain", "-p", senha, chaveiro)) != nil { return casa }
+        // Nao existe ou nao abre mais: comeca de novo.
         if fm.fileExists(atPath: casa.path) { try fm.removeItem(at: casa) }
         for nome in ["Preferences", "Keychains"] {
             try fm.createDirectory(at: biblioteca.appendingPathComponent(nome), withIntermediateDirectories: true)
