@@ -18,7 +18,7 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 - compila só com as Command Line Tools, sem o Xcode, e o teste com o Roblox falso passa;
 - login no site, **Jogar** e quatro contas abertas juntas, da madrugada (4h59) até umas 12h10, com trocas de servidor nas quatro;
 - com quatro contas, o Mac de 8 GB fica no limite da memória e o jogo trava bastante;
-- no hotspot do iPhone, **Jogar** dava erro 403 (três vezes em três, com uma conta). Corrigido com `mac/Rota.swift`: na primeira tentativa depois disso, a mesma conta entrou no jogo na mesma rede. **Falta repetir com outras contas.**
+- no hotspot do iPhone, **Jogar** dava erro 403 (três vezes em três, com uma conta). Corrigido com `mac/Rota.swift`: na mesma rede, a mesma conta entrou no jogo nas duas tentativas seguintes, e uma segunda conta entrou junto no mesmo servidor.
 
 ## Arquivos
 
@@ -54,7 +54,8 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] segunda conta abre sem fechar a primeira
    - [x] teleporte dentro do jogo com as contas abertas
    - [x] 20 minutos ou mais com as contas abertas, sem uma derrubar a outra
-   - [ ] **Jogar** com duas ou mais contas no hotspot, depois da correção do 403
+   - [x] **Jogar** com duas contas no hotspot, depois da correção do 403
+   - [ ] acabar com o aviso das Chaves (`SharedROBLOSECURITYForStudio`) a cada abertura, sem mexer nas Chaves do usuário. Ideia ainda não testada: um chaveiro separado para cada cópia
    - [ ] **Janelas lado a lado** (pede permissão de Acessibilidade)
    - [ ] **Atualizar Roblox** e **Remover conta**
 5. Manter o aviso de teste do `README.md` atualizado.
