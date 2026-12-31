@@ -4,3 +4,4 @@ obj/
 *.user
 *.zip
 dist/
+.DS_Store
