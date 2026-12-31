@@ -1,8 +1,8 @@
 # Multiblox
 
-App pessoal que abre várias instâncias do Roblox com contas diferentes, no Windows 10/11 (64 bits) e no [Mac](#mac).
+App pessoal para Windows 10/11 (64 bits) que abre várias instâncias do Roblox com contas diferentes.
 
-> Windows: testado com o Roblox real. Mac: testado só com um Roblox falso; falta testar com o real.
+> Ainda não testado no Windows com o Roblox real. No Linux foram verificados a compilação, a interface e a criação das travas.
 
 ## Como usar
 
@@ -28,25 +28,6 @@ dotnet build -c Release -o dist
 ```
 
 O resultado fica em `dist\MultiRoblox.exe`; mantenha os arquivos que estão ao lado dele. O app usa o .NET Framework 4.8 e o WebView2 Runtime, que normalmente já vêm no Windows.
-
-## Mac
-
-Requer macOS 14 ou mais novo e o Roblox instalado em `/Applications`.
-
-1. Baixe `Multiblox-mac` na página da última execução do workflow **Mac** (aba Actions) e extraia o `Multiblox.app`.
-2. O app não é notarizado pela Apple. Se o macOS bloquear, vá em Ajustes do Sistema > Privacidade e Segurança e clique em **Abrir Mesmo Assim**.
-3. Clique em **Adicionar conta**, faça login no site do Roblox e clique em **Jogar**. Repita com outra conta.
-
-Para compilar no próprio Mac: `xcode-select --install` e depois `./mac/build.sh`. O resultado fica em `dist/Multiblox.app`.
-
-Como funciona, e o que muda em relação ao Windows:
-
-- **Cópia por conta:** o macOS separa o login pelo identificador do app. Por isso cada conta usa uma cópia do Roblox com identificador próprio e assinatura refeita. O Roblox original não é alterado, mas a cópia perde a assinatura oficial.
-- **Várias instâncias:** antes de cada abertura, o app remove o semáforo `/RobloxPlayerUniq`, usado para detectar outro cliente.
-- **Senha das Chaves:** o macOS pode avisar que o Roblox quer acessar um item das Chaves, porque a cópia tem outra assinatura. Pode negar: o login do jogo vem do site.
-- **Atualizações:** se o jogo pedir atualização, clique em **Atualizar Roblox**, espere terminar e feche. As cópias são refeitas na próxima abertura.
-
-Os logins ficam nos dados do macOS para o Multiblox e para cada cópia; **Remover conta** apaga os daquela conta.
 
 ## Riscos
 
