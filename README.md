@@ -43,7 +43,7 @@ Como funciona, e o que muda em relação ao Windows:
 
 - **Cópia por conta:** o macOS separa o login pelo identificador do app. Por isso cada conta usa uma cópia do Roblox com identificador próprio e assinatura refeita. O Roblox original não é alterado, mas a cópia perde a assinatura oficial.
 - **Várias instâncias:** antes de cada abertura, o app remove o semáforo `/RobloxPlayerUniq`, usado para detectar outro cliente.
-- **Senha das Chaves:** o macOS pode avisar que "Roblox - (conta)" quer usar `SharedROBLOSECURITYForStudio`, um login compartilhado com o Roblox Studio. Pode clicar em **Negar**, sem digitar a senha: o login do jogo vem do site. O aviso pode voltar a cada abertura.
+- **Senha das Chaves:** o Multiblox dá a cada conta um chaveiro próprio, então o macOS não deve pedir senha ao abrir o jogo. Se aparecer um aviso de que "Roblox - (conta)" quer usar `SharedROBLOSECURITYForStudio`, clique em **Negar**, sem digitar a senha: o login do jogo vem do site.
 - **Erro 403 ao jogar:** acontece quando o site e o jogo saem para a internet por endereços diferentes, como no hotspot do iPhone. O app faz os dois usarem o mesmo caminho. Se o erro aparecer, tente de novo e desligue a VPN, se houver.
 - **Memória:** cada conta é um Roblox completo. Num Mac de 8 GB, quatro contas travam bastante.
 - **Atualizações:** se o jogo pedir atualização, clique em **Atualizar Roblox**, espere terminar e feche. As cópias são refeitas na próxima abertura.

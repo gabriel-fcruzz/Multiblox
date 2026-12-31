@@ -16,6 +16,9 @@ func anotado(_ c: UUID) -> String? {
     }
     return nil
 }
+func chaveiro(_ c: UUID) -> String {
+    (try? String(contentsOf: base.appendingPathComponent(Lancador.identificador(c) + ".chaveiro"), encoding: .utf8)) ?? ""
+}
 func link(_ t: String) -> URL {
     URL(string: "roblox-player:1+launchmode:play+gameinfo:\(t)+placelauncherurl:https%3A%2F%2Fwww.roblox.com%2F%3Fa%3D1")!
 }
@@ -29,11 +32,21 @@ do {
     try abrir(b, "T2")
     conferir(anotado(a) == link("T1").absoluteString, "conta 1 abriu com o link dela")
     conferir(anotado(b) == link("T2").absoluteString, "conta 2 abriu com o link dela")
+    conferir(chaveiro(a).contains(a.uuidString) && chaveiro(b).contains(b.uuidString), "cada conta usa o proprio chaveiro")
     let pidA = Lancador.abertos(a).first?.processIdentifier, pidB = Lancador.abertos(b).first?.processIdentifier
     conferir(pidA != nil && pidB != nil && pidA != pidB, "as duas estao abertas ao mesmo tempo")
     try abrir(a, "T3") // mesma conta de novo: troca a janela dela e reaproveita a copia
     conferir(anotado(a) == link("T3").absoluteString, "conta 1 reabriu em outro jogo")
+    conferir(chaveiro(a).contains(a.uuidString), "conta 1 reabriu com o mesmo chaveiro")
     conferir(Lancador.abertos(b).first?.processIdentifier == pidB, "conta 2 continuou aberta")
+    // Roblox atualizado: a copia muda de assinatura, entao o chaveiro precisa ser novo.
+    let senha = base.appendingPathComponent(a.uuidString + "/casa/senha")
+    let antes = try String(contentsOf: senha, encoding: .utf8)
+    try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 60)],
+                                          ofItemAtPath: lancador.original.appendingPathComponent("Contents/Info.plist").path)
+    try abrir(a, "T4")
+    conferir(anotado(a) == link("T4").absoluteString, "conta 1 abriu depois de o Roblox atualizar")
+    conferir(try String(contentsOf: senha, encoding: .utf8) != antes && chaveiro(a).contains(a.uuidString), "chaveiro refeito com a copia nova")
     try Lancador.fechar(a)
     try Lancador.fechar(b)
     conferir(kill(pidB!, 0) != 0, "fechou as instancias")

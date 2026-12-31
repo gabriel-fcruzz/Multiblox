@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 base=/tmp/multiblox-teste
 rm -rf "$base"
 mkdir -p "$base/Roblox.app/Contents/MacOS"
-clang -fobjc-arc -framework Cocoa falso.m -o "$base/Roblox.app/Contents/MacOS/RobloxPlayer"
+clang -fobjc-arc -Wno-deprecated-declarations -framework Cocoa -framework Security falso.m -o "$base/Roblox.app/Contents/MacOS/RobloxPlayer"
 cat > "$base/Roblox.app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>

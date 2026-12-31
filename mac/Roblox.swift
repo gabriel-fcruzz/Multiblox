@@ -36,7 +36,10 @@ struct Lancador {
         try Self.fechar(conta) // a mesma conta nao joga em dois lugares
         let copia = try prepararCopia(conta: conta, nome: nome, pasta: pasta)
         sem_unlink(Self.semaforo)
-        try Self.executar("/usr/bin/open", ["-n", "-a", copia.path, link.absoluteString])
+        var args = ["-n", "-a", copia.path]
+        // Sem o chaveiro separado o jogo abre do mesmo jeito, mas o macOS pode pedir a senha das Chaves.
+        if let casa = try? prepararChaveiro(pasta) { args += ["--env", "HOME=\(casa.path)"] }
+        try Self.executar("/usr/bin/open", args + [link.absoluteString])
         // Espera este Roblox criar o semaforo e o remove, para a proxima conta poder abrir.
         for _ in 0..<60 where sem_unlink(Self.semaforo) != 0 { usleep(250_000) }
     }
@@ -69,6 +72,9 @@ struct Lancador {
         if fm.fileExists(atPath: copia.path), (try? String(contentsOf: marca, encoding: .utf8)) == versao { return copia }
 
         if fm.fileExists(atPath: dir.path) { try fm.removeItem(at: dir) }
+        // A copia nova tem outra assinatura, e o macOS pediria a senha do chaveiro feito pela antiga.
+        let casa = pasta.appendingPathComponent("casa")
+        if fm.fileExists(atPath: casa.path) { try fm.removeItem(at: casa) }
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         try fm.copyItem(at: original, to: copia) // em APFS e um clone: quase nao ocupa disco
 
@@ -88,6 +94,42 @@ struct Lancador {
         return copia
     }
 
+    // O Roblox guarda nas Chaves um login compartilhado com o Studio. Como todas as copias pediriam o mesmo item,
+    // o macOS pede a senha a cada abertura. O macOS acha o chaveiro padrao pela variavel HOME: cada copia recebe
+    // uma pasta com um chaveiro so dela, e as Chaves do usuario nao sao tocadas.
+    private func prepararChaveiro(_ pasta: URL) throws -> URL {
+        let fm = FileManager.default
+        let casa = pasta.appendingPathComponent("casa")
+        let biblioteca = casa.appendingPathComponent("Library")
+        let chaveiro = biblioteca.appendingPathComponent("Keychains/conta.keychain-db").path
+        let arquivoSenha = casa.appendingPathComponent("senha")
+        let ambiente = ["HOME": casa.path]
+        func security(_ args: String...) throws { try Self.executar("/usr/bin/security", args, ambiente: ambiente) }
+
+        if let senha = try? String(contentsOf: arquivoSenha, encoding: .utf8), fm.fileExists(atPath: chaveiro) {
+            try security("unlock-keychain", "-p", senha, chaveiro)
+            return casa
+        }
+        if fm.fileExists(atPath: casa.path) { try fm.removeItem(at: casa) }
+        for nome in ["Preferences", "Keychains"] {
+            try fm.createDirectory(at: biblioteca.appendingPathComponent(nome), withIntermediateDirectories: true)
+        }
+        // O resto continua no lugar de sempre, para quem usa HOME para achar os arquivos do Roblox.
+        let real = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library")
+        for nome in ["Roblox", "Logs", "Application Support", "Caches"] {
+            try fm.createSymbolicLink(at: biblioteca.appendingPathComponent(nome), withDestinationURL: real.appendingPathComponent(nome))
+        }
+        let senha = UUID().uuidString
+        try security("create-keychain", "-p", senha, chaveiro)
+        try security("list-keychains", "-s", chaveiro)
+        try security("default-keychain", "-s", chaveiro)
+        try security("set-keychain-settings", chaveiro) // nao trancar sozinho
+        // Por ultimo: marca que o chaveiro esta completo.
+        guard fm.createFile(atPath: arquivoSenha.path, contents: Data(senha.utf8), attributes: [.posixPermissions: 0o600])
+        else { throw Falha("Não consegui guardar o chaveiro da conta.") }
+        return casa
+    }
+
     private func versaoOriginal() throws -> String {
         let info = original.appendingPathComponent("Contents/Info.plist")
         let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: info), format: nil) as? [String: Any]
@@ -105,8 +147,9 @@ struct Lancador {
         }
     }
 
-    private static func executar(_ programa: String, _ args: [String]) throws {
+    private static func executar(_ programa: String, _ args: [String], ambiente: [String: String] = [:]) throws {
         let p = Process(), erro = Pipe()
+        p.environment = ProcessInfo.processInfo.environment.merging(ambiente) { $1 }
         p.executableURL = URL(fileURLWithPath: programa)
         p.arguments = args
         p.standardOutput = FileHandle.nullDevice

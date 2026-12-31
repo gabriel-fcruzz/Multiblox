@@ -39,7 +39,9 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
 - **Sem `@State` na interface.** No SDK 27 ele virou macro e só compila com o Xcode completo. O estado da tela fica no `Modelo`, com `@Published`.
 - **O site e o jogo saem pelo mesmo endereço.** O site gera um tíquete de login e o jogo o entrega a `auth.roblox.com`. No hotspot, o WebKit saía por IPv4 e o jogo por IPv6 (NAT64), com endereços públicos diferentes, e o Roblox recusava o tíquete com 403. `Rota.swift` é um proxy local, só para `roblox.com`, que segue a ordem do `getaddrinfo`, a mesma que o jogo seguiu nos testes. Ele não decifra nada e não altera o jogo.
 - **A chave do site fica com o app**, em `~/Library/Application Support/Multiblox/chave-do-site`. O WebKit a guardaria nas Chaves, e o macOS pediria a senha a cada compilação, repetindo o aviso se o usuário negasse. Usa um método não documentado do WebKit; se ele sumir, volta o aviso.
-- **Nada é alterado nas Chaves do usuário.** Cada cópia do Roblox pede o item `https://www.roblox.com/:SharedROBLOSECURITYForStudio`, um login que o Roblox compartilha com o Studio. Pode negar: não é a causa do 403, e contas entraram no jogo com o acesso negado. Permitir deixaria todas as cópias gravarem no mesmo item. O aviso pode voltar a cada abertura.
+- **Cada conta tem um chaveiro próprio**, em `contas/<id>/casa/Library/Keychains/conta.keychain-db`, com senha aleatória guardada ao lado (`casa/senha`, só o usuário lê). O Roblox guarda nas Chaves um login compartilhado com o Studio (`https://www.roblox.com/:SharedROBLOSECURITYForStudio`); como todas as cópias pediam o mesmo item, o macOS pedia a senha a cada abertura. O macOS acha o chaveiro padrão pela variável `HOME`, então o app abre cada cópia com `open --env HOME=<casa>`. `Roblox`, `Logs`, `Application Support` e `Caches` são atalhos para as pastas reais. As Chaves do usuário não são tocadas, e as contas do Multiblox não compartilham login com o Studio.
+- **O chaveiro é refeito junto com a cópia do Roblox**: a cópia nova tem outra assinatura, e o macOS pediria a senha do chaveiro feito pela antiga.
+- **O aviso das Chaves não era a causa do 403**: contas entraram no jogo com o acesso negado.
 - **As cópias dividem `~/Library/Roblox`**, inclusive o `appStorage.json`, que guarda o usuário da última conta. Por isso alguns pedidos, como o da lista de amigos, saem com o ID de outra conta e falham (400). O login não é afetado.
 - Técnica conferida no código de [multi-roblox-macos](https://github.com/Insadem/multi-roblox-macos) e [rororo-mac](https://github.com/estevanhernandez-stack-ed/rororo-mac).
 
@@ -55,7 +57,8 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] teleporte dentro do jogo com as contas abertas
    - [x] 20 minutos ou mais com as contas abertas, sem uma derrubar a outra
    - [x] **Jogar** com duas contas no hotspot, depois da correção do 403
-   - [ ] acabar com o aviso das Chaves (`SharedROBLOSECURITYForStudio`) a cada abertura, sem mexer nas Chaves do usuário. Ideia ainda não testada: um chaveiro separado para cada cópia
+   - [x] abrir sem o aviso das Chaves: duas contas juntas com o Roblox real, e uma delas reaberta
+   - [ ] conferir se o aviso continua sumido depois de uma atualização real do Roblox (com o Roblox falso, passou)
    - [ ] **Janelas lado a lado** (pede permissão de Acessibilidade)
    - [ ] **Atualizar Roblox** e **Remover conta**
 5. Manter o aviso de teste do `README.md` atualizado.
