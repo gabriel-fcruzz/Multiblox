@@ -62,7 +62,8 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] **Janelas lado a lado** com duas contas. O Roblox não aceita janela com menos de 800 de largura; numa tela de 1440, a segunda saía 80 da borda
    - [ ] conferir com o Roblox real a correção que puxa a janela para dentro da tela (as janelas se sobrepõem um pouco). No macOS 27.3 a permissão fica em **Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps**, não em Acessibilidade. O app pede acesso só às cópias do Roblox (`AXTrustedCheckOptionTargetBundleIdentifier`), então basta **Escolher Apps**, sem liberar o Mac inteiro. A assinatura muda a cada compilação, e talvez seja preciso liberar de novo
    - [x] **Remover conta**, com uma conta sem login: apagou só a pasta e os dados dela, sem seguir os atalhos da `casa`
-   - [x] **Atualizar Roblox** abre o Roblox original sem fechar as contas abertas
+   - [x] **Atualizar Roblox** avisa quando já está na versão mais recente. Antes, o botão só abria o Roblox original, e isso não atualizava: o Roblox só procura versão nova ao iniciar, e o ajudante da barra de menus o deixa sempre aberto em segundo plano. Agora o app compara a versão instalada com a que o Roblox publica e, se houver uma nova, abre o atualizador oficial (`RobloxPlayerInstaller.app`, dentro do Roblox)
+   - [x] **Fechar todos os Roblox** (o original volta sozinho para o segundo plano, sem janela)
    - [ ] acompanhar uma atualização real pelo **Atualizar Roblox** (em 31/12/2026 já estava na versão mais recente, 0.751.0.7511608)
 5. Manter o aviso de teste do `README.md` atualizado.
 

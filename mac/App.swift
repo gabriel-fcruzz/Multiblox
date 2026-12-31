@@ -152,8 +152,18 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
 
     func fecharTudo() { Lancador.todosAbertos().forEach { $0.terminate() } }
 
+    // Abrir o Roblox nao basta: ele so procura atualizacao ao iniciar, e costuma ja estar aberto em segundo plano.
     func atualizarRoblox() {
-        if !NSWorkspace.shared.open(Self.original) { aviso = "Não achei o Roblox em \(Self.original.path)." }
+        Task {
+            do {
+                let instalada = try Atualizacao.instalada(Self.original), atual = try await Atualizacao.atual()
+                if !Atualizacao.precisa(instalada: instalada, atual: atual) {
+                    aviso = "O Roblox já está na versão mais recente (\(instalada))."
+                } else if !NSWorkspace.shared.open(Atualizacao.instalador(Self.original)) {
+                    aviso = "Há uma versão nova (\(atual)), mas não consegui abrir o atualizador do Roblox. Instale pelo site do Roblox."
+                }
+            } catch { aviso = "Não consegui verificar a versão do Roblox.\n\(error.localizedDescription)" }
+        }
     }
 
     private func jogar(_ link: URL, _ c: Conta) {

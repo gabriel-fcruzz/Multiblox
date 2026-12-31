@@ -32,6 +32,14 @@ conferir(Janelas.caber(CGPoint(x: 720, y: 30), CGSize(width: 800, height: 806), 
 conferir(Janelas.caber(CGPoint(x: 720, y: 433), CGSize(width: 800, height: 600), em: area) == CGPoint(x: 640, y: 236), "janela alta demais nao sai da tela")
 conferir(Janelas.caber(CGPoint(x: 0, y: 30), CGSize(width: 2000, height: 900), em: area) == CGPoint(x: 0, y: 30), "janela maior que a tela mostra o comeco")
 
+conferir(Atualizacao.precisa(instalada: "0.751.0.7511608", atual: "0.752.0.7520001"), "acha versao nova")
+conferir(Atualizacao.precisa(instalada: "0.999.0.1", atual: "0.1000.0.1"), "compara versoes como numeros")
+conferir(!Atualizacao.precisa(instalada: "0.751.0.7511608", atual: "0.751.0.7511608"), "mesma versao nao atualiza")
+let oficial = URL(fileURLWithPath: "/Applications/Roblox.app")
+if FileManager.default.fileExists(atPath: oficial.path) {
+    conferir(FileManager.default.fileExists(atPath: Atualizacao.instalador(oficial).path), "o Roblox instalado traz o atualizador")
+}
+
 do {
     try abrir(a, "T1")
     try abrir(b, "T2")

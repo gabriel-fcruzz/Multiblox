@@ -163,6 +163,34 @@ struct Lancador {
     }
 }
 
+enum Atualizacao {
+    private struct Resposta: Decodable { let version: String }
+
+    static func instalador(_ original: URL) -> URL { original.appendingPathComponent("Contents/MacOS/RobloxPlayerInstaller.app") }
+
+    static func instalada(_ original: URL) throws -> String {
+        let info = original.appendingPathComponent("Contents/Info.plist")
+        guard let dados = try? Data(contentsOf: info),
+              let plist = try PropertyListSerialization.propertyList(from: dados, format: nil) as? [String: Any],
+              let versao = plist["CFBundleShortVersionString"] as? String
+        else { throw Falha("Não achei o Roblox em \(original.path). Instale pelo site do Roblox e tente de novo.") }
+        return versao
+    }
+
+    // O mesmo endereco que o Roblox consulta ao iniciar.
+    static func atual() async throws -> String {
+        let url = URL(string: "https://clientsettingscdn.roblox.com/v2/client-version/MacPlayer")!
+        let pedido = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        let (dados, resposta) = try await URLSession.shared.data(for: pedido)
+        guard (resposta as? HTTPURLResponse)?.statusCode == 200 else { throw Falha("O Roblox não respondeu.") }
+        return try JSONDecoder().decode(Resposta.self, from: dados).version
+    }
+
+    static func precisa(instalada: String, atual: String) -> Bool {
+        instalada.compare(atual, options: .numeric) == .orderedAscending
+    }
+}
+
 enum Janelas {
     // Devolve false se faltar a permissao (o macOS mostra o pedido). No macOS 27.3 ou mais novo ela pode valer
     // so para alguns apps, entao pedimos acesso apenas a estes. Os anteriores ignoram a segunda opcao.
