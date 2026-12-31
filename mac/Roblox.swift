@@ -187,7 +187,19 @@ enum Janelas {
             var ponto = CGPoint(x: area.minX + CGFloat(i % colunas) * tamanho.width, y: topo + CGFloat(i / colunas) * tamanho.height)
             AXUIElementSetAttributeValue(janela, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &ponto)!)
             AXUIElementSetAttributeValue(janela, kAXSizeAttribute as CFString, AXValueCreate(.cgSize, &tamanho)!)
+
+            // O Roblox tem um tamanho minimo. Se a janela ficou maior que o espaco dela, puxa para dentro da tela.
+            var valor: CFTypeRef?, real = CGSize.zero
+            guard AXUIElementCopyAttributeValue(janela, kAXSizeAttribute as CFString, &valor) == .success,
+                  let valor, AXValueGetValue(valor as! AXValue, .cgSize, &real) else { continue }
+            var dentro = caber(ponto, real, em: CGRect(x: area.minX, y: topo, width: area.width, height: area.height))
+            if dentro != ponto { AXUIElementSetAttributeValue(janela, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &dentro)!) }
         }
         return true
+    }
+
+    static func caber(_ ponto: CGPoint, _ tamanho: CGSize, em area: CGRect) -> CGPoint {
+        CGPoint(x: max(area.minX, min(ponto.x, area.maxX - tamanho.width)),
+                y: max(area.minY, min(ponto.y, area.maxY - tamanho.height)))
     }
 }

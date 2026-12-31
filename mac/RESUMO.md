@@ -59,7 +59,8 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] **Jogar** com duas contas no hotspot, depois da correção do 403
    - [x] abrir sem o aviso das Chaves: duas contas juntas com o Roblox real, e uma delas reaberta
    - [ ] conferir se o aviso continua sumido depois de uma atualização real do Roblox (com o Roblox falso, passou)
-   - [ ] **Janelas lado a lado** (falta o usuário liberar e ver as janelas se organizarem). No macOS 27.3 a permissão fica em **Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps**, não em Acessibilidade. O app pede acesso só às cópias do Roblox (`AXTrustedCheckOptionTargetBundleIdentifier`), então basta **Escolher Apps**, sem liberar o Mac inteiro. A assinatura muda a cada compilação, e talvez seja preciso liberar de novo
+   - [x] **Janelas lado a lado** com duas contas. O Roblox não aceita janela com menos de 800 de largura; numa tela de 1440, a segunda saía 80 da borda
+   - [ ] conferir com o Roblox real a correção que puxa a janela para dentro da tela (as janelas se sobrepõem um pouco). No macOS 27.3 a permissão fica em **Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps**, não em Acessibilidade. O app pede acesso só às cópias do Roblox (`AXTrustedCheckOptionTargetBundleIdentifier`), então basta **Escolher Apps**, sem liberar o Mac inteiro. A assinatura muda a cada compilação, e talvez seja preciso liberar de novo
    - [x] **Remover conta**, com uma conta sem login: apagou só a pasta e os dados dela, sem seguir os atalhos da `casa`
    - [x] **Atualizar Roblox** abre o Roblox original sem fechar as contas abertas
    - [ ] acompanhar uma atualização real pelo **Atualizar Roblox** (em 31/12/2026 já estava na versão mais recente, 0.751.0.7511608)

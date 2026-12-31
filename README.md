@@ -2,7 +2,7 @@
 
 App pessoal que abre várias instâncias do Roblox com contas diferentes, no Windows 10/11 (64 bits) e no [Mac](#mac).
 
-> Windows: testado com o Roblox real. Mac: testado com quatro contas; ainda faltam testar **Janelas lado a lado** e uma atualização real do Roblox.
+> Windows: testado com o Roblox real. Mac: testado com quatro contas; ainda falta testar uma atualização real do Roblox.
 
 ## Como usar
 

@@ -27,6 +27,11 @@ func abrir(_ c: UUID, _ t: String) throws {
     try lancador.abrir(link(t), conta: c, nome: "Conta/\(t)".replacingOccurrences(of: "3", with: "1"), pasta: base.appendingPathComponent(c.uuidString))
 }
 
+let area = CGRect(x: 0, y: 30, width: 1440, height: 806)
+conferir(Janelas.caber(CGPoint(x: 720, y: 30), CGSize(width: 800, height: 806), em: area) == CGPoint(x: 640, y: 30), "janela larga demais nao sai da tela")
+conferir(Janelas.caber(CGPoint(x: 720, y: 433), CGSize(width: 800, height: 600), em: area) == CGPoint(x: 640, y: 236), "janela alta demais nao sai da tela")
+conferir(Janelas.caber(CGPoint(x: 0, y: 30), CGSize(width: 2000, height: 900), em: area) == CGPoint(x: 0, y: 30), "janela maior que a tela mostra o comeco")
+
 do {
     try abrir(a, "T1")
     try abrir(b, "T2")
