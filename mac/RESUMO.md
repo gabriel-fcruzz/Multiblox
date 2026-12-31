@@ -59,8 +59,10 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] **Jogar** com duas contas no hotspot, depois da correção do 403
    - [x] abrir sem o aviso das Chaves: duas contas juntas com o Roblox real, e uma delas reaberta
    - [ ] conferir se o aviso continua sumido depois de uma atualização real do Roblox (com o Roblox falso, passou)
-   - [ ] **Janelas lado a lado** (pede permissão de Acessibilidade)
-   - [ ] **Atualizar Roblox** e **Remover conta**
+   - [ ] **Janelas lado a lado** (o app pede a permissão de Acessibilidade corretamente; falta liberar e ver as janelas se organizarem)
+   - [x] **Remover conta**, com uma conta sem login: apagou só a pasta e os dados dela, sem seguir os atalhos da `casa`
+   - [x] **Atualizar Roblox** abre o Roblox original sem fechar as contas abertas
+   - [ ] acompanhar uma atualização real pelo **Atualizar Roblox** (em 31/12/2026 já estava na versão mais recente, 0.751.0.7511608)
 5. Manter o aviso de teste do `README.md` atualizado.
 
 ## Se der errado
