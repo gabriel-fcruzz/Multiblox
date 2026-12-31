@@ -58,13 +58,14 @@ Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
    - [x] 20 minutos ou mais com as contas abertas, sem uma derrubar a outra
    - [x] **Jogar** com duas contas no hotspot, depois da correção do 403
    - [x] abrir sem o aviso das Chaves: duas contas juntas com o Roblox real, e uma delas reaberta
-   - [ ] conferir se o aviso continua sumido depois de uma atualização real do Roblox (com o Roblox falso, passou)
+   - [x] cópia e chaveiro refeitos com o Roblox real (marcando a cópia como antiga): a conta entrou no jogo sem aviso das Chaves
    - [x] **Janelas lado a lado** com duas contas. O Roblox não aceita janela com menos de 800 de largura; numa tela de 1440, a segunda saía 80 da borda
-   - [ ] conferir com o Roblox real a correção que puxa a janela para dentro da tela (as janelas se sobrepõem um pouco). No macOS 27.3 a permissão fica em **Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps**, não em Acessibilidade. O app pede acesso só às cópias do Roblox (`AXTrustedCheckOptionTargetBundleIdentifier`), então basta **Escolher Apps**, sem liberar o Mac inteiro. A assinatura muda a cada compilação, e talvez seja preciso liberar de novo
+   - [x] a janela é puxada para dentro da tela (as duas se sobrepõem 160 no meio). No macOS 27.3 a permissão fica em **Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps**, não em Acessibilidade. O app pede acesso só às cópias do Roblox (`AXTrustedCheckOptionTargetBundleIdentifier`), então basta **Escolher Apps**, sem liberar o Mac inteiro. A permissão continuou valendo depois de recompilar o app e de refazer uma das cópias
    - [x] **Remover conta**, com uma conta sem login: apagou só a pasta e os dados dela, sem seguir os atalhos da `casa`
    - [x] **Atualizar Roblox** avisa quando já está na versão mais recente. Antes, o botão só abria o Roblox original, e isso não atualizava: o Roblox só procura versão nova ao iniciar, e o ajudante da barra de menus o deixa sempre aberto em segundo plano. Agora o app compara a versão instalada com a que o Roblox publica e, se houver uma nova, abre o atualizador oficial (`RobloxPlayerInstaller.app`, dentro do Roblox)
    - [x] **Fechar todos os Roblox** (o original volta sozinho para o segundo plano, sem janela)
-   - [ ] acompanhar uma atualização real pelo **Atualizar Roblox** (em 31/12/2026 já estava na versão mais recente, 0.751.0.7511608)
+   - [x] o atualizador oficial roda e termina bem: reinstalou a 0.751.0.7511608 em 29 s, e as contas abriram depois
+   - [ ] acompanhar o **Atualizar Roblox** quando sair uma versão nova: em 31/12/2026 não havia nenhuma
 5. Manter o aviso de teste do `README.md` atualizado.
 
 ## Se der errado
