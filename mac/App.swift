@@ -30,6 +30,11 @@ final class Modelo: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelega
     @Published var abrindo: [String] = []
     @Published var abertas: Set<UUID> = []
     @Published var aviso: String?
+    // Estado da Tela. Fica aqui porque o @State do SDK 27 so compila com o Xcode completo.
+    @Published var pedindoNome = false
+    @Published var nome = ""
+    @Published var removendo = false
+    @Published var fechando = false
 
     private var navegadores: [UUID: WKWebView] = [:]
     private let fila = DispatchQueue(label: "abrir-roblox") // uma abertura por vez
@@ -195,10 +200,6 @@ struct Navegador: NSViewRepresentable {
 
 struct Tela: View {
     @EnvironmentObject var modelo: Modelo
-    @State private var pedindoNome = false
-    @State private var nome = ""
-    @State private var removendo = false
-    @State private var fechando = false
 
     var body: some View {
         NavigationSplitView {
@@ -210,12 +211,12 @@ struct Tela: View {
                      : "Abrindo \(modelo.abrindo.joined(separator: ", "))...")
                     .font(.callout).foregroundStyle(.secondary)
                 VStack(spacing: 6) {
-                    botao("Adicionar conta") { nome = ""; pedindoNome = true }
-                    botao("Remover conta") { removendo = true }.disabled(modelo.conta == nil)
+                    botao("Adicionar conta") { modelo.nome = ""; modelo.pedindoNome = true }
+                    botao("Remover conta") { modelo.removendo = true }.disabled(modelo.conta == nil)
                     botao("Abrir este jogo em todas") { modelo.mesmoJogo() }
                     botao("Janelas lado a lado") { modelo.ladoALado() }
                     botao("Atualizar Roblox") { modelo.atualizarRoblox() }
-                    botao("Fechar todos os Roblox") { fechando = true }
+                    botao("Fechar todos os Roblox") { modelo.fechando = true }
                 }
                 .padding([.horizontal, .bottom], 10)
             }
@@ -228,18 +229,18 @@ struct Tela: View {
                     .font(.title3).multilineTextAlignment(.center)
             }
         }
-        .alert("Nova conta", isPresented: $pedindoNome) {
-            TextField("Apelido", text: $nome)
-            Button("Adicionar") { modelo.adicionar(nome) }
+        .alert("Nova conta", isPresented: $modelo.pedindoNome) {
+            TextField("Apelido", text: $modelo.nome)
+            Button("Adicionar") { modelo.adicionar(modelo.nome) }
             Button("Cancelar", role: .cancel) {}
         }
-        .alert("Remover \"\(modelo.conta?.nome ?? "")\"?", isPresented: $removendo) {
+        .alert("Remover \"\(modelo.conta?.nome ?? "")\"?", isPresented: $modelo.removendo) {
             Button("Remover", role: .destructive) { if let c = modelo.conta { modelo.remover(c) } }
             Button("Cancelar", role: .cancel) {}
         } message: {
             Text("O login salvo aqui será apagado e o Roblox desta conta será fechado. A conta no Roblox não é afetada.")
         }
-        .alert("Fechar todas as janelas do Roblox agora?", isPresented: $fechando) {
+        .alert("Fechar todas as janelas do Roblox agora?", isPresented: $modelo.fechando) {
             Button("Fechar todas", role: .destructive) { modelo.fecharTudo() }
             Button("Cancelar", role: .cancel) {}
         }

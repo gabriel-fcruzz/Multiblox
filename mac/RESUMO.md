@@ -13,6 +13,12 @@ Verificado num Mac do GitHub Actions, com um Roblox falso:
 - duas contas ficam abertas juntas, cada uma recebe o próprio link;
 - reabrir uma conta troca só a janela dela.
 
+Verificado num Mac real (M1, macOS 27.3, Roblox 0.751.0.7511608), em 31/12/2026:
+
+- compila só com as Command Line Tools, sem o Xcode, e o teste com o Roblox falso passa;
+- o Roblox real ainda contém o nome `/RobloxPlayerUniq`, e uma cópia dele com outro identificador passa no `codesign --verify` (não foi aberta);
+- **Adicionar conta** funciona e a página de login do Roblox carrega.
+
 ## Arquivos
 
 | Arquivo | O que faz |
@@ -28,6 +34,7 @@ Verificado num Mac do GitHub Actions, com um Roblox falso:
 - **Uma cópia do Roblox por conta, com identificador próprio.** O macOS guarda o login pelo identificador do app; com um só, uma conta derruba a outra. Mudar o identificador obriga a refazer a assinatura da cópia.
 - **A cópia é reaproveitada** até o Roblox original mudar. Assim a assinatura não muda e as permissões dadas no macOS continuam valendo.
 - **Uma abertura por vez.** Depois de abrir, o app espera o Roblox criar o semáforo `/RobloxPlayerUniq` e o remove (até 15 s), antes de abrir a próxima conta.
+- **Sem `@State` na interface.** No SDK 27 ele virou macro e só compila com o Xcode completo. O estado da tela fica no `Modelo`, com `@Published`.
 - **Nada é alterado nas Chaves do usuário.** Se o macOS pedir a senha, dá para negar.
 - Técnica conferida no código de [multi-roblox-macos](https://github.com/Insadem/multi-roblox-macos) e [rororo-mac](https://github.com/estevanhernandez-stack-ed/rororo-mac).
 
